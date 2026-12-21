@@ -7,17 +7,17 @@ An automated Machine Learning pipeline that predicts the next-day movement of th
 ## Key Features
 * **NLP Engine:** Uses **FinBERT** (Financial BERT), a pre-trained language model specifically tuned for financial sentiment analysis.
 * **Automated Pipeline:** Powered by **GitHub Actions** to fetch news, analyze sentiment, and predict daily at 08:00 AM IST.
-* **Self-Correction Logic:** Implements a **Sliding Window Retraining** strategy. If rolling accuracy drops below 55%, the model automatically retrains on the most recent 60 trading days.
-* **Data Fusion:** Combines qualitative data (News Headlines) with quantitative data (Moving Averages & Price Change).
+* **Daily Retraining:** A 2-state Gaussian HMM is refitted on the full history at each prediction.
+* **Data Fusion:** Combines news sentiment with daily price change.
 
 ---
 
 ## Tech Stack
 | Component | Technology |
 | :--- | :--- |
-| **Language** | Python 3.9+ |
+| **Language** | Python 3.12 |
 | **NLP Model** | [FinBERT](https://huggingface.co/ProsusAI/finbert) (Hugging Face) |
-| **Machine Learning** | Random Forest (Scikit-Learn) |
+| **Machine Learning** | Gaussian HMM (hmmlearn) |
 | **Financial Data** | Yahoo Finance API (`yfinance`) |
 | **News Source** | NewsAPI.org |
 | **Automation** | GitHub Actions |
@@ -33,10 +33,12 @@ An automated Machine Learning pipeline that predicts the next-day movement of th
 ---
 
 ## How It Works
-1.  **Sentiment Extraction:** The system fetches the top 15 headlines related to the Indian Stock Market. FinBERT assigns a weight to each (Positive, Negative, Neutral).
-2.  **Feature Engineering:** It calculates the **Daily Sentiment Index** and merges it with the 5-day Moving Average (MA) of Nifty 50.
-3.  **Prediction:** A Random Forest Classifier predicts whether the next trading day will close **UP** or **DOWN**.
-4.  **Feedback Loop:** After the market closes, the actual result is compared to the prediction. If the model's accuracy trend is declining, it triggers a retrain to adapt to new market "moods."
+1. **Sentiment:** FinBERT scores up to 50 recent headlines; the score is P(positive) minus P(negative), averaged.
+2. **Prices:** Completed Nifty 50 sessions come from Yahoo Finance, and missed days are backfilled.
+3. **Prediction:** The HMM estimates the probability that the next session closes up.
+4. **Evaluation:** `python model.py --backtest` compares walk-forward accuracy with an always-UP baseline.
+
+Accuracy is close to chance so far. This is not financial advice.
 
 ---
 

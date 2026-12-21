@@ -1,0 +1,9 @@
+# Daily job (fetch_data.py, model.py)
+pandas>=2.2
+numpy
+scipy
+hmmlearn>=0.3.3
+requests
+yfinance>=0.2.54
+torch>=2.4
+transformers>=4.44,<6

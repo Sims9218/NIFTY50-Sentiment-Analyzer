@@ -1,10 +1,4 @@
-pandas
-yfinance
-transformers
-torch
-scikit-learn
-requests
-joblib
-streamlit
-plotly
-hmmlearn
+# Dashboard only (app.py)
+pandas>=2.2
+plotly>=5
+streamlit>=1.37
